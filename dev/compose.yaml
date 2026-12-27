@@ -1,0 +1,76 @@
+# 本地开发环境。只监听 127.0.0.1，密码仅供开发使用。
+name: ptero-pro-dev
+
+services:
+  database:
+    image: ${HUB:-docker.io/library}/mariadb:11.4
+    environment: &db
+      MARIADB_DATABASE: panel
+      MARIADB_USER: pterodactyl
+      MARIADB_PASSWORD: dev-only-password
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+    volumes: ["db:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      retries: 30
+
+  cache:
+    image: ${HUB:-docker.io/library}/redis:7.4-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  panel:
+    image: pterodactyl-panel-pro:dev
+    build: ../panel
+    depends_on:
+      database: { condition: service_healthy }
+      cache: { condition: service_healthy }
+    ports: ["127.0.0.1:18900:80"]
+    volumes:
+      - "panel-var:/app/var"
+      - "panel-ext:/app/extensions"
+      - "panel-ext-assets:/app/public/assets/extensions"
+      - "../billing:/billing:ro"
+    environment:
+      APP_URL: "http://panel"
+      APP_TIMEZONE: "Asia/Shanghai"
+      APP_SERVICE_AUTHOR: "dev@example.com"
+      APP_ENVIRONMENT_ONLY: "true"
+      DB_HOST: database
+      DB_DATABASE: panel
+      DB_USERNAME: pterodactyl
+      DB_PASSWORD: dev-only-password
+      CACHE_STORE: redis
+      SESSION_DRIVER: redis
+      SESSION_CONNECTION: sessions
+      QUEUE_CONNECTION: redis
+      REDIS_HOST: cache
+      MAIL_MAILER: log
+      RECAPTCHA_ENABLED: "false"
+      PTERODACTYL_TELEMETRY_ENABLED: "false"
+
+  wings:
+    build: { context: ./wings, args: { HUB: "${HUB:-docker.io/library}", GHCR: "${GHCR:-ghcr.io}" } }
+    image: ptero-pro-dev-wings
+    privileged: true
+    # 守护进程在这个容器里拉取游戏镜像；shell 里有代理时沿用。
+    environment:
+      HTTP_PROXY: "${HTTP_PROXY:-}"
+      HTTPS_PROXY: "${HTTPS_PROXY:-}"
+      NO_PROXY: "panel,localhost,127.0.0.1,172.16.0.0/12,10.0.0.0/8"
+    volumes:
+      - "wings-etc:/etc/pterodactyl"
+      - "wings-lib:/var/lib/pterodactyl"
+      - "wings-docker:/var/lib/docker"
+
+volumes:
+  db:
+  panel-var:
+  panel-ext:
+  panel-ext-assets:
+  wings-etc:
+  wings-lib:
+  wings-docker:

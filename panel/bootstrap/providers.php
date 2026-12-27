@@ -12,6 +12,7 @@ return [
     Pterodactyl\Providers\EventServiceProvider::class,
     Pterodactyl\Providers\HashidsServiceProvider::class,
     Pterodactyl\Providers\ViewComposerServiceProvider::class,
+    Pterodactyl\Providers\ProServiceProvider::class,
     // Last so extensions register against a fully-bound core container.
     Pterodactyl\Providers\ExtensionServiceProvider::class,
 ];

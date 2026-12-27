@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { classicSdkImports } from './scripts/classic-sdk-imports.mjs';
+import { translatePlugin } from './scripts/pro/translate-plugin.mjs';
 
 // A single build hash exposed to the app the same way the old webpack EnvironmentPlugin did.
 const buildHash = process.env.PTERODACTYL_BUILD_HASH ?? Date.now().toString(16);
@@ -102,6 +103,10 @@ export default defineConfig(({ mode }) => {
             },
         },
         plugins: [
+            translatePlugin(
+                fileURLToPath(new URL('./resources/scripts/pro/zh.json', import.meta.url)),
+                fileURLToPath(new URL('./resources/scripts/', import.meta.url))
+            ),
             // SWC-based React plugin (Fast Refresh + automatic JSX runtime) — replaces the
             // Babel-based @vitejs/plugin-react, removing Babel from the toolchain entirely.
             // No custom transforms are needed (twin.macro / styled-components are long gone).

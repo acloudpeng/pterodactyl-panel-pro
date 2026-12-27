@@ -14,6 +14,7 @@ use Illuminate\Validation\ValidationException;
 use JsonException;
 use Pterodactyl\Exceptions\Http\Connection\DaemonConnectionException;
 use Pterodactyl\Models\Node;
+use Pterodactyl\Pro\LocalNode;
 use UnexpectedValueException;
 
 /** @phpstan-type RequestOptions array{json?: array<string, mixed>, query?: array<string, int|string>, body?: string, timeout?: int} */
@@ -23,7 +24,7 @@ final readonly class DaemonConnection
 
     public static function forNode(Node $node): self
     {
-        return new self($node->getConnectionAddress(), $node->getDecryptedKey());
+        return new self(LocalNode::address($node) ?? $node->getConnectionAddress(), $node->getDecryptedKey());
     }
 
     /** @param RequestOptions $options */

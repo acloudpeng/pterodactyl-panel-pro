@@ -1,3 +1,4 @@
+import { permissionGroupName, permissionName } from '@/pro/permissions';
 import { useCallback, useMemo } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -214,11 +215,11 @@ function useSubuserFormModel({ subuser, onClose }: SubuserFormInput): SubuserFor
             groups: entries
                 .filter(([group]) => group !== 'websocket')
                 .map(([group, { description, keys }]) => ({
-                    name: group,
+                    name: permissionGroupName(group),
                     description,
                     permissions: permissionGroupRows(group, keys).map((row) => ({
                         key: row.permission,
-                        label: row.key,
+                        label: permissionName(row.key),
                         description: row.description,
                         editable: grantable.has(row.permission),
                     })),

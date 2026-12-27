@@ -11,6 +11,7 @@ function CorePageFooter({ className }: PageFooterProps) {
     return (
         <div {...ui('root', className)}>
             <p {...ui('text')}>
+                翼龙面板pro · Based on{' '}
                 <a rel='noopener nofollow noreferrer' href='https://pterodactyl.io' target='_blank' {...ui('link')}>
                     Pterodactyl&reg;
                 </a>

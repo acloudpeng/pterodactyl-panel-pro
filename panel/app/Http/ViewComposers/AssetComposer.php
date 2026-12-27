@@ -39,7 +39,7 @@ class AssetComposer
         $view->with('extensionHead', $this->extensionHeadTags);
         $view->with('theme', $theme);
         $view->with('siteConfiguration', [
-            'name' => config('app.name', 'Pterodactyl'),
+            'name' => config('app.name', '翼龙面板pro'),
             'logo' => ReplaceBrandLogo::url(),
             'locale' => config('app.locale', 'en'),
             'userAvatarsEnabled' => config('pterodactyl.client_features.avatars.enabled', false),

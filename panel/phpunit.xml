@@ -10,6 +10,10 @@
   </testsuites>
   <php>
     <env name="APP_ENV" value="testing"/>
+    <!-- 官方测试按英文断言，中文由 tests/*/Pro 覆盖。 -->
+    <env name="APP_LOCALE" value="en"/>
+    <env name="PRO_GHCR_MIRROR" value=""/>
+    <env name="PRO_MIRROR_EGGS" value="false"/>
     <env name="CACHE_STORE" value="array"/>
     <env name="DB_DATABASE" value="testing"/>
     <env name="MAIL_MAILER" value="array"/>

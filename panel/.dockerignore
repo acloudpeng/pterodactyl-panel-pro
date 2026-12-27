@@ -1,7 +1,6 @@
 .git
 .agents
 .ai
-.claude
 .codex
 .mcp.json
 .github/workflows

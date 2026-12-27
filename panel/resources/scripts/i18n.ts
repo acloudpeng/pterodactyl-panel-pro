@@ -6,6 +6,7 @@ import I18NextHttpBackend from 'i18next-http-backend';
 import I18NextMultiloadBackendAdapter from 'i18next-multiload-backend-adapter';
 import { currentUserQueryKey } from '@/api/account/queries';
 import type { UserData } from '@/api/account/types';
+import { reloadForLanguage } from '@/pro/translate';
 import { getBootstrapExtensions, getBootstrapSiteSettings, getBootstrapUser } from '@/bootstrap';
 
 interface MultiloadHttpBackendOptions extends HttpBackendOptions {
@@ -48,6 +49,7 @@ export function followCurrentUserLanguage(queryClient: QueryClient, instance: I1
 
         if (language && language !== instance.language) {
             void instance.changeLanguage(language);
+            reloadForLanguage(language);
         }
     });
 }

@@ -34,16 +34,16 @@ export default function AuthCard({ title, submit, className, children }: Props) 
                 </div>
             </Form>
             <p className='text-center text-muted-foreground text-xs mt-4'>
-                &copy; 2015 - <span suppressHydrationWarning>{new Date().getFullYear()}</span>
-                &nbsp;
+                翼龙面板pro · Based on{' '}
                 <a
                     rel='noopener nofollow noreferrer'
                     href='https://pterodactyl.io'
                     target='_blank'
                     className='no-underline text-muted-foreground hover:text-muted-foreground'
                 >
-                    Pterodactyl Software
+                    Pterodactyl&reg;
                 </a>
+                &nbsp;&copy; 2015 - <span suppressHydrationWarning>{new Date().getFullYear()}</span>
             </p>
         </div>
     );

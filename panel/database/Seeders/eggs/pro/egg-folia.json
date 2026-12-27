@@ -1,0 +1,89 @@
+{
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "name": "Folia",
+    "author": "eggs@pterodactyl-panel-pro.invalid",
+    "description": "Paper 的多线程版本，适合人数很多、玩家分散的服务器。只能使用声明支持 Folia 的插件。",
+    "features": [
+        "eula",
+        "java_version",
+        "pid_limit"
+    ],
+    "docker_images": {
+        "Java 25": "ghcr.io/pterodactyl/yolks:java_25",
+        "Java 21": "ghcr.io/pterodactyl/yolks:java_21",
+        "Java 17": "ghcr.io/pterodactyl/yolks:java_17",
+        "Java 16": "ghcr.io/pterodactyl/yolks:java_16",
+        "Java 11": "ghcr.io/pterodactyl/yolks:java_11",
+        "Java 8": "ghcr.io/pterodactyl/yolks:java_8"
+    },
+    "file_denylist": [],
+    "startup": "java -Xms128M $( [[ {{SERVER_MEMORY}} -gt 0 ]] && printf %s \"-Xmx{{SERVER_MEMORY}}M\" || printf %s \"-XX:MaxRAMPercentage=95.0\" ) -Dterminal.jline=false -Dterminal.ansi=true -jar {{SERVER_JARFILE}}",
+    "config": {
+        "files": "{\n    \"server.properties\": {\n        \"parser\": \"properties\",\n        \"find\": {\n            \"server-ip\": \"0.0.0.0\",\n            \"server-port\": \"{{server.build.default.port}}\",\n            \"query.port\": \"{{server.build.default.port}}\"\n        }\n    }\n}",
+        "startup": "{\n    \"done\": \")! For help, type \"\n}",
+        "logs": "{}",
+        "stop": "stop"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/ash\n# Folia安装脚本，由翼龙面板pro 的 resources/pro/eggs 生成。\n# 先从国内镜像下载，失败时换官方源，每个文件都检查完整性。\n# 国内镜像：FastMirror 无极镜像（www.fastmirror.net）、BMCLAPI（bmclapi2.bangbang93.com）\n\nTITLE='Folia'\nPROJECT='folia'\nCORE='Folia'\n\nFASTMIRROR='https://download.fastmirror.net'\nBMCLAPI='https://bmclapi2.bangbang93.com'\nUA='pterodactyl-panel-pro'\nREPORT='安装失败.txt'\n\n# say 每行...\nsay() { printf '%s\\n' \"$@\"; }\n\n# Wings 不检查安装脚本的退出码，失败也会显示“安装完成”，所以把原因留在服务器文件里。\nfail() {\n    say \"\" \"安装失败：$*\"\n    {\n        say \"安装失败：$*\" \"\"\n        say \"时间：$(date '+%Y-%m-%d %H:%M:%S')\"\n        say \"处理后请在面板的“设置”里重新安装服务器。安装成功后这个文件会自动删除。\"\n    } > \"$REPORT\"\n    exit 1\n}\n\n# get 网址：读取版本信息\n# 先存成文件再输出：直接输出的话，中途断开重试会把两次的内容拼在一起。\nRETRIES=2\nget() {\n    host=$(printf '%s' \"$1\" | cut -d/ -f3)\n    # 刚才连不上的网站只快速试一次，免得每次都等到超时。\n    if grep -qxF \"$host\" /tmp/unreachable.txt 2>/dev/null; then limits='--connect-timeout 3 --max-time 10'\n    else limits=\"--connect-timeout 6 --max-time 20 --retry $RETRIES --retry-delay 1 --retry-all-errors\"; fi\n    curl -fsSL -A \"$UA\" $limits -o /tmp/get.txt \"$1\" 2>/dev/null\n    code=$?\n    # 镜像限流或出错时可能返回一个网页，要当作失败，才会换官方源。\n    case \"$1\" in *.xml) ;; *) [ $code = 0 ] && ! jq -e . /tmp/get.txt >/dev/null 2>&1 && code=1 ;; esac\n    [ $code = 0 ] && cat /tmp/get.txt\n    case $code in 6|7|28|35) echo \"$host\" >> /tmp/unreachable.txt ;; esac\n    rm -f /tmp/get.txt\n    return $code\n}\n\n# get_any 网址...：依次尝试，都失败时等几秒再试，共三轮。用于没有它就装不下去的信息\nget_any() {\n    for round in 1 2 3; do\n        for candidate in \"$@\"; do get \"$candidate\" && return 0; done\n        [ \"$round\" = 3 ] || sleep 5\n    done\n    return 1\n}\n\n# mirrored 官方网址：换成 BMCLAPI 上的同一个文件，没有镜像时原样返回\nmirrored() {\n    printf '%s\\n' \"$1\" | sed -E \\\n        -e \"s#^https?://(piston-data|piston-meta|launcher|launchermeta)\\.mojang\\.com/#$BMCLAPI/#\" \\\n        -e \"s#^https?://libraries\\.minecraft\\.net/#$BMCLAPI/maven/#\" \\\n        -e \"s#^https?://(maven\\.minecraftforge\\.net|files\\.minecraftforge\\.net/maven|maven\\.neoforged\\.net/releases|maven\\.fabricmc\\.net)/#$BMCLAPI/maven/#\"\n}\n\n# verify 文件 校验值：校验值写成 sha1:xxx、sha256:xxx 或 md5:xxx；没有校验值时检查压缩包是否完整\nverify() {\n    [ -s \"$1\" ] || return 1\n    case \"$2\" in\n        sha1:?*|sha256:?*|md5:?*)\n            [ \"$(\"${2%%:*}sum\" \"$1\" | cut -d' ' -f1)\" = \"$(printf '%s' \"${2#*:}\" | tr 'A-F' 'a-f')\" ] ;;\n        *) unzip -t \"$1\" >/dev/null 2>&1 ;;\n    esac\n}\n\n# download 保存为 校验值 网址 [校验值 网址]...：依次尝试每个来源，中断后从断点继续\n# 每一轮放宽能接受的最低速度：先避开慢的来源，都慢时也能下完。\ndownload() {\n    out=$1; shift\n    part_hash=\n    rm -f \"$out.part\"\n    for floor in 204800 20480 512; do\n        tried=0\n        while [ $tried -lt $# ]; do\n            want=$1; url=$2; shift 2; set -- \"$@\" \"$want\" \"$url\"\n            tried=$((tried + 2))\n            [ -n \"$url\" ] || continue\n            # 只有确定是同一个文件时才能接着下载。\n            { [ -n \"$want\" ] && [ \"$want\" = \"$part_hash\" ]; } || rm -f \"$out.part\"\n            part_hash=$want\n            host=$(printf '%s' \"$url\" | cut -d/ -f3)\n            say \"  正在从 $host 下载 ${out##*/}\"\n            curl -fsSL -A \"$UA\" --connect-timeout 10 --speed-limit \"$floor\" --speed-time 15 -C - -o \"$out.part\" \"$url\" 2>/dev/null\n            case $? in\n                0)\n                    if verify \"$out.part\" \"$want\"; then\n                        mv -f \"$out.part\" \"$out\"\n                        say \"  下载完成（$(du -h \"$out\" | cut -f1)）\"\n                        return 0\n                    fi\n                    say \"  文件校验不通过，重新下载\"\n                    rm -f \"$out.part\" ;;\n                18|28|56) say \"  $host 太慢或连接中断，换一个来源\" ;;\n                *) say \"  $host 下载失败，换一个来源\"; rm -f \"$out.part\" ;;\n            esac\n        done\n    done\n    rm -f \"$out.part\"\n    return 1\n}\n\n# releases：从标准输入的版本号里选出正式版，从新到旧排列\nreleases() {\n    jq -Rnr '[inputs | select(test(\"^[0-9]+(\\\\.[0-9]+)*$\"))] | sort_by(split(\".\") | map(tonumber)) | reverse[]'\n}\n\n# fastmirror 核心 版本 [构建]：查询 FastMirror，结果放在 FM_BUILD、FM_URL、FM_HASH\nfastmirror() {\n    FM_BUILD=${3:-}; FM_URL=; FM_HASH=\n    if [ -z \"$FM_BUILD\" ]; then\n        FM_BUILD=$(get \"$FASTMIRROR/api/v3/$1/$2\" | jq -r '.data.builds[0].core_version // empty')\n        [ -n \"$FM_BUILD\" ] || return 1\n    fi\n    info=$(get \"$FASTMIRROR/api/v3/$1/$2/$FM_BUILD\") || return 1\n    FM_URL=$(printf '%s' \"$info\" | jq -r '.data.download_url // empty')\n    FM_HASH=$(printf '%s' \"$info\" | jq -r '.data.sha1 // empty | \"sha1:\" + .')\n    [ -n \"$FM_URL\" ] && [ -n \"$FM_HASH\" ]\n}\n\n# minecraft_versions：Mojang 的版本列表\nminecraft_versions() {\n    [ -s /tmp/versions.json ] || get_any \"$BMCLAPI/mc/game/version_manifest_v2.json\" \\\n        'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json' > /tmp/versions.json\n}\n\n# minecraft_info 版本：保存这个版本的文件清单到 /tmp/version.json\nminecraft_info() {\n    minecraft_versions || return 1\n    meta=$(jq -r --arg v \"$1\" '.versions[] | select(.id == $v) | .url' /tmp/versions.json)\n    [ -n \"$meta\" ] || return 1\n    get_any \"$(mirrored \"$meta\")\" \"$meta\" > /tmp/version.json\n}\n\n# minecraft_file 条目 保存为：下载 Mojang 发布的文件，条目是 server 或 server_mappings\nminecraft_file() {\n    url=$(jq -r --arg k \"$1\" '.downloads[$k].url // empty' /tmp/version.json)\n    hash=$(jq -r --arg k \"$1\" '.downloads[$k].sha1 // empty' /tmp/version.json)\n    [ -n \"$url\" ] || return 1\n    verify \"$2\" \"sha1:$hash\" && return 0\n    mkdir -p \"$(dirname \"$2\")\"\n    download \"$2\" \"sha1:$hash\" \"$(mirrored \"$url\")\" \"sha1:$hash\" \"$url\"\n}\n\n# download_all 清单：下载清单里的文件，每行是“校验值 保存路径 官方网址”\n# 镜像是公益服务，并发太高会被限制，所以最多同时下载 4 个。\ndownload_all() {\n    for pass in 镜像 阿里云镜像 镜像 官方源 镜像 官方源 检查; do\n        : > /tmp/download.cfg\n        missing=0\n        while read -r hash path url; do\n            verify \"$path\" \"$hash\" && continue\n            missing=$((missing + 1))\n            rm -f \"$path\"\n            case \"$pass\" in\n                镜像) url=$(mirrored \"$url\") ;;\n                阿里云镜像) url=\"https://maven.aliyun.com/repository/public/${path#libraries/}\" ;;\n            esac\n            printf 'url = \"%s\"\\noutput = \"%s\"\\n' \"$url\" \"$path\" >> /tmp/download.cfg\n        done < \"$1\"\n        [ \"$missing\" = 0 ] && return 0\n        [ \"$pass\" = 检查 ] && return 1\n        say \"  正在从$pass下载 $missing 个依赖\"\n        curl -fsSL -A \"$UA\" --create-dirs --connect-timeout 10 --speed-limit 1024 --speed-time 20 \\\n            --retry 2 --parallel --parallel-max 4 -K /tmp/download.cfg 2>/dev/null\n    done\n}\n\n# jq 函数：把 Maven 坐标 a.b:c:1.0:x@zip 变成路径 a/b/c/1.0/c-1.0-x.zip\nMAVEN_PATH='def maven_path: split(\"@\") as $e | ($e[0] | split(\":\")) as $p\n    | ($p[0] | gsub(\"\\\\.\"; \"/\")) + \"/\" + $p[1] + \"/\" + $p[2] + \"/\" + $p[1] + \"-\" + $p[2]\n    + (if $p[3] then \"-\" + $p[3] else \"\" end) + \".\" + ($e[1] // \"jar\");'\n\n# packages 名称...：在安装容器里装软件包\npackages() {\n    for mirror in mirrors.aliyun.com mirrors.tuna.tsinghua.edu.cn dl-cdn.alpinelinux.org; do\n        sed -i -E \"s#https?://[^/]+/alpine#https://$mirror/alpine#\" /etc/apk/repositories\n        curl -fsI --connect-timeout 6 --max-time 10 \"https://$mirror/alpine/\" >/dev/null 2>&1 &&\n            timeout 180 apk add -q --no-cache \"$@\" >/dev/null 2>&1 && return 0\n        say \"  $mirror 不可用，换一个来源\"\n    done\n    return 1\n}\n\n# replace_jar 新文件：换上新的服务端文件，旧的保留为 .old\nreplace_jar() {\n    [ -f \"$SERVER_JARFILE\" ] && mv -f \"$SERVER_JARFILE\" \"$SERVER_JARFILE.old\"\n    mv -f \"$1\" \"$SERVER_JARFILE\"\n}\n\nfinish() {\n    rm -f \"$REPORT\"\n    say \"\" \"安装完成：$*\"\n}\n\nmkdir -p /mnt/server\ncd /mnt/server || exit 1\n\n# 安装容器的 /tmp 只有 100 MB，大文件要放在服务器目录里。\nWORK=/mnt/server/.install\nrm -rf \"$WORK\"\nmkdir -p \"$WORK\"\ntrap 'rm -rf \"$WORK\"' EXIT\nSERVER_JARFILE=${SERVER_JARFILE:-server.jar}\n\nsay \"下载源：FastMirror 无极镜像、BMCLAPI，备用官方源\"\nsay \"\"\n\n# Paper、Folia、Velocity 用 PaperMC 的接口，Purpur 用自己的接口。\nFILL='https://fill.papermc.io/v3/projects'\nPURPUR='https://api.purpurmc.org/v2/purpur'\n\nofficial_versions() {\n    if [ \"$PROJECT\" = purpur ]; then get \"$PURPUR\" | jq -r '.versions[]'\n    else get \"$FILL/$PROJECT\" | jq -r '.versions[][]'; fi\n}\n\n# official 版本 构建：查询官方源，结果放在 OF_BUILD、OF_URL、OF_HASH\nofficial() {\n    OF_BUILD=; OF_URL=; OF_HASH=\n    if [ \"$PROJECT\" = purpur ]; then\n        info=$(get \"$PURPUR/$1/$2\") || return 1\n        OF_BUILD=$(printf '%s' \"$info\" | jq -r '.build // empty')\n        OF_HASH=$(printf '%s' \"$info\" | jq -r '.md5 // empty | \"md5:\" + .')\n        OF_URL=\"$PURPUR/$1/$OF_BUILD/download\"\n    else\n        info=$(get \"$FILL/$PROJECT/versions/$1/builds/$2\") || return 1\n        OF_BUILD=$(printf '%s' \"$info\" | jq -r '.id // empty')\n        OF_HASH=$(printf '%s' \"$info\" | jq -r '.downloads[\"server:default\"].checksums.sha256 // empty | \"sha256:\" + .')\n        OF_URL=$(printf '%s' \"$info\" | jq -r '.downloads[\"server:default\"].url // empty')\n    fi\n    [ -n \"$OF_BUILD\" ] && [ -n \"$OF_HASH\" ] && [ -n \"$OF_URL\" ]\n}\n\n# lookup 构建：同时查镜像和官方源，留空查最新构建。构建号放在 number，查不到时是 latest\n# 官方源的校验值最可信，所以查同一个构建；官方源连不上时用镜像自己的校验值。\nlookup() {\n    fastmirror \"$CORE\" \"$VERSION\" \"${1:+build$1}\"\n    number=${FM_BUILD#build}\n    case \"$number\" in ''|*[!0-9]*) number=latest ;; esac\n    [ -n \"$FM_URL\" ] && RETRIES=0\n    official \"$VERSION\" \"$number\"\n    RETRIES=2\n}\n\n# Paper 系核心第一次启动时会去 Mojang 下载原版服务端，这里提前放好。\nprepare_vanilla() {\n    context=$(unzip -p \"$1\" META-INF/download-context 2>/dev/null)\n    if [ -n \"$context\" ]; then\n        hash=$(printf '%s' \"$context\" | cut -f1)\n        url=$(printf '%s' \"$context\" | cut -f2)\n        name=$(printf '%s' \"$context\" | cut -f3 | tr -d '\\r\\n')\n    else\n        settings=$(unzip -p \"$1\" patch.properties 2>/dev/null | tr -d '\\r\\\\')\n        hash=$(printf '%s\\n' \"$settings\" | sed -n 's/^originalHash=//p')\n        url=$(printf '%s\\n' \"$settings\" | sed -n 's/^sourceUrl=//p')\n        name=\"mojang_$(printf '%s\\n' \"$settings\" | sed -n 's/^version=//p').jar\"\n    fi\n    { [ -n \"$url\" ] && [ -n \"$hash\" ]; } || return 0\n    verify \"cache/$name\" \"sha256:$hash\" && return 0\n    say \"正在准备原版服务端\"\n    mkdir -p cache\n    download \"cache/$name\" \"sha256:$hash\" \"$(mirrored \"$url\")\" \"sha256:$hash\" \"$url\" || say \"  没有下载成功，第一次启动时会再试\"\n}\n\nVERSION=${MINECRAFT_VERSION:-latest}\nBUILD=${BUILD_NUMBER:-latest}\n\nif [ -n \"${DL_PATH:-}\" ]; then\n    url=$(printf '%s' \"$DL_PATH\" | sed -e \"s/{{MINECRAFT_VERSION}}/$VERSION/g\" -e \"s/{{BUILD_NUMBER}}/$BUILD/g\")\n    say \"使用指定的下载地址\"\n    download \"$WORK/server.jar\" '' \"$url\" || fail \"指定的下载地址无法下载，或文件不是有效的 jar：$url\"\n    TITLE=\"$TITLE（自定义下载地址）\"\nelse\n    if [ \"$VERSION\" = latest ]; then\n        VERSION=$(get \"$FASTMIRROR/api/v3/$CORE\" | jq -r '.data.mc_versions[]' | releases | head -1)\n        [ -n \"$VERSION\" ] || VERSION=$(official_versions | releases | head -1)\n        [ -n \"$VERSION\" ] || fail \"查询不到 $TITLE 的版本，国内镜像和官方源都连不上\"\n    fi\n\n    case \"$BUILD\" in\n        latest|'') BUILD= ;;\n        *[!0-9]*) say \"构建号 $BUILD 无效，使用最新构建\"; BUILD= ;;\n    esac\n    lookup \"$BUILD\"\n    # 查不到可能是网络刚好不通，再试一次。\n    [ -z \"$FM_URL$OF_URL\" ] && [ -s /tmp/unreachable.txt ] && sleep 5 && lookup \"$BUILD\"\n    if [ -n \"$BUILD\" ] && [ -z \"$FM_URL$OF_URL\" ]; then\n        say \"$VERSION 没有构建 $BUILD，使用最新构建\"\n        lookup ''\n    fi\n    if [ -z \"$FM_URL$OF_URL\" ]; then\n        known=$(get \"$FASTMIRROR/api/v3/$CORE\" | jq -r '.data.mc_versions[]')\n        [ -n \"$known\" ] || known=$(official_versions)\n        [ -n \"$known\" ] || fail \"查询不到 $TITLE $VERSION，国内镜像和官方源都连不上\"\n        fail \"$TITLE 没有 $VERSION 这个版本。可以填 latest，或这些版本：$(printf '%s\\n' \"$known\" | releases | head -40 | tr '\\n' ' ')\"\n    fi\n\n    [ -n \"$FM_URL\" ] || number=$OF_BUILD\n    # 同一个构建用官方的校验值检查镜像；镜像落后于官方时，各自用各自的校验值。\n    [ \"$number\" = \"$OF_BUILD\" ] && FM_HASH=$OF_HASH\n    case \"$number\" in latest) TITLE=\"$TITLE $VERSION（最新构建）\" ;; *) TITLE=\"$TITLE $VERSION（构建 $number）\" ;; esac\n    say \"正在安装 $TITLE\"\n    download \"$WORK/server.jar\" \"$FM_HASH\" \"$FM_URL\" \"$OF_HASH\" \"$OF_URL\" ||\n        fail \"$TITLE 下载失败，国内镜像和官方源都试过了\"\nfi\n\nprepare_vanilla \"$WORK/server.jar\"\nreplace_jar \"$WORK/server.jar\"\nfinish \"$TITLE\"\n",
+            "container": "ghcr.io/pterodactyl/installers:alpine",
+            "entrypoint": "ash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Minecraft 版本",
+            "description": "填 latest 使用最新版本，或填具体版本，例如 1.21.8。修改后到“设置”里重新安装服务器才会生效。",
+            "env_variable": "MINECRAFT_VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:20|regex:/^[\\w.-]+$/",
+            "field_type": "text"
+        },
+        {
+            "name": "构建号",
+            "description": "填 latest 使用最新构建，或填具体数字。没有这个构建时会使用最新构建。",
+            "env_variable": "BUILD_NUMBER",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:20",
+            "field_type": "text"
+        },
+        {
+            "name": "服务端文件名",
+            "description": "启动服务器使用的 jar 文件名，一般不需要修改。",
+            "env_variable": "SERVER_JARFILE",
+            "default_value": "server.jar",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|regex:/^([\\w\\d._-]+)(\\.jar)$/",
+            "field_type": "text"
+        },
+        {
+            "name": "插件依赖下载源",
+            "description": "有些插件启动时要下载依赖。默认的来源在国内打不开，所以换成阿里云镜像。",
+            "env_variable": "PAPER_DEFAULT_CENTRAL_REPOSITORY",
+            "default_value": "https://maven.aliyun.com/repository/public",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|url|max:200",
+            "field_type": "text"
+        },
+        {
+            "name": "自定义下载地址",
+            "description": "填写后从这个地址下载服务端，不再使用镜像。用户看不到这一项。",
+            "env_variable": "DL_PATH",
+            "default_value": "",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": "nullable|url|max:500",
+            "field_type": "text"
+        }
+    ]
+}

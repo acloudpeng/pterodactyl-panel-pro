@@ -58,7 +58,6 @@
     "ignorePatterns": [
         "public/**",
         "resources/views/**",
-        ".claude/**",
         "**/generated/*",
         "!resources/scripts/api/generated/types.gen.ts"
     ],

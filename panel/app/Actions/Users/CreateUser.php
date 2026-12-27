@@ -64,6 +64,7 @@ final readonly class CreateUser implements CreatesUsers
         $attributes = array_filter($attributes, filled(...));
         $generateResetToken = ! isset($attributes['password']);
         $attributes['password'] ??= Str::random(30);
+        $attributes['language'] ??= config()->string('app.locale');
 
         [$user, $token] = DB::transaction(function () use ($attributes, $generateResetToken, $extensions): array {
             $user = User::query()->create($attributes);

@@ -27,8 +27,6 @@ export default defineConfig({
             'packages/sdk/*.spec.ts',
             'tools/oxlint/**/*.spec.ts',
         ],
-        // Keep transient git worktrees (under .claude/) out of the run so the suite
-        // count reflects the real tracked specs, not duplicated copies.
-        exclude: ['**/node_modules/**', '.claude/**'],
+        exclude: ['**/node_modules/**'],
     },
 });

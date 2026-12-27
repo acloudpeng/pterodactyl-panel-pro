@@ -28,7 +28,7 @@ final readonly class CreateNode implements CreatesNodes
     {
         return [
             'public' => ['boolean'],
-            'name' => ['required', 'regex:/^([\w .-]{1,100})$/'],
+            'name' => ['required', 'regex:/^([\p{L}\p{N}_ .-]{1,100})$/u'],
             'description' => ['string', 'nullable'],
             'location_id' => ['required', 'exists:locations,id'],
             'fqdn' => ['required', 'string'],

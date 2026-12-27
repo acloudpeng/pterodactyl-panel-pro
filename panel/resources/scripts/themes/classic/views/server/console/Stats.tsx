@@ -34,6 +34,13 @@ function UptimeDuration({ seconds }: { seconds: number }) {
     );
 }
 
+const stateLabels = {
+    starting: 'Starting',
+    running: 'Running',
+    stopping: 'Stopping',
+    offline: 'Offline',
+} as const satisfies Record<ServerRunState, string>;
+
 function Uptime({ state, uptime }: { state: ServerRunState | null; uptime: number }) {
     if (state === null) {
         return 'Offline';
@@ -43,7 +50,7 @@ function Uptime({ state, uptime }: { state: ServerRunState | null; uptime: numbe
         return <UptimeDuration seconds={uptime / 1000} />;
     }
 
-    return state.charAt(0).toUpperCase() + state.slice(1);
+    return stateLabels[state];
 }
 
 const limitText = (limit: string | null) => <>/ {limit || <>&infin;</>}</>;

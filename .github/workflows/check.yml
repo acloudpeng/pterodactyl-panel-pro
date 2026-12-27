@@ -1,0 +1,34 @@
+# 提交代码时检查生成的文件、译文、部署脚本，并确认镜像能构建。
+name: 检查
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  files:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: panel/package-lock.json }
+      - run: node panel/scripts/pro/build-eggs.mjs --check
+      - run: bash -n deploy/install.sh && shellcheck -S warning -e SC1111 deploy/install.sh
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: panel
+      - run: node scripts/pro/check-translations.mjs
+        working-directory: panel
+      - run: npx tsc --noEmit && npx vitest run resources/scripts/pro
+        working-directory: panel
+
+  image:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t panel panel
+      - run: docker build -f deploy/Dockerfile --build-arg PANEL=panel -t pro billing

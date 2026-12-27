@@ -1,0 +1,17 @@
+{
+    "id": "billing-bridge",
+    "name": "计费系统对接",
+    "version": "1.0.0",
+    "requires": {
+        "panel": "^2.0",
+        "sdk": "^2.0",
+        "php": "^8.3"
+    },
+    "description": "让 WHMCS 等计费系统的客户一键免密登录面板。",
+    "author": "翼龙面板pro",
+    "icon": "receipt",
+    "provider": "BillingBridge\\BillingBridgeProvider",
+    "autoload": {
+        "BillingBridge\\": "src"
+    }
+}

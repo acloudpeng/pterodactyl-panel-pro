@@ -1,0 +1,10 @@
+{
+    "description": "WHMCS 模块的集成测试依赖，不随模块发布。用不到日期功能，所以用 replace 跳过 carbon。",
+    "require": {
+        "php": ">=7.4",
+        "illuminate/database": "^8.83",
+        "smarty/smarty": "^4.5"
+    },
+    "replace": { "nesbot/carbon": "2.74.0" },
+    "config": { "platform": { "php": "7.4.33" } }
+}

@@ -16,11 +16,14 @@ interface MultiloadHttpBackendOptions extends HttpBackendOptions {
 // Busts the locale cache on every reload under HMR, otherwise once per build.
 const hash = import.meta.hot ? Date.now().toString(16) : import.meta.env.WEBPACK_BUILD_HASH;
 
-const localePath = '/locales/locale.json?locale={{lng}}&namespace={{ns}}';
+const localePath = '/locales/locale.json?locale={{lng}}&namespace=';
 
 /**
  * Extension translations change when the extension is upgraded, not with the panel build,
  * so their URL also carries the revision the panel reported for that extension.
+ *
+ * The namespaces are encoded here instead of through {{ns}}: the backend refuses the whole
+ * request when one contains ":", and every extension namespace does.
  */
 export function localeLoadPath(namespaces: string[]): string {
     const extensionId = namespaces.length === 1 ? /^ext-(.+)::/.exec(namespaces[0]!)?.[1] : undefined;
@@ -28,7 +31,9 @@ export function localeLoadPath(namespaces: string[]): string {
         ? getBootstrapExtensions().find((extension) => extension.id === extensionId)?.translations
         : undefined;
 
-    return revision ? `${localePath}&revision=${revision}` : localePath;
+    const path = localePath + namespaces.map(encodeURIComponent).join('+');
+
+    return revision ? `${path}&revision=${revision}` : path;
 }
 
 export const initialLanguage = (): string => getBootstrapUser()?.language || getBootstrapSiteSettings()?.locale || 'en';

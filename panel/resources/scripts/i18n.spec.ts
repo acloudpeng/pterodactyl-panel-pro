@@ -76,12 +76,12 @@ it('adds the revision of an extension to the URL of its translations only', asyn
         ],
     };
     const { localeLoadPath } = await import('@/i18n');
-    const core = '/locales/locale.json?locale={{lng}}&namespace={{ns}}';
+    const path = '/locales/locale.json?locale={{lng}}&namespace=';
 
-    expect(localeLoadPath(['ext-notes::messages'])).toBe(`${core}&revision=a1b2`);
-    expect(localeLoadPath(['strings'])).toBe(core);
-    expect(localeLoadPath(['ext-plain::messages'])).toBe(core);
-    expect(localeLoadPath(['ext-missing::messages'])).toBe(core);
+    expect(localeLoadPath(['ext-notes::messages'])).toBe(`${path}ext-notes%3A%3Amessages&revision=a1b2`);
+    expect(localeLoadPath(['strings'])).toBe(`${path}strings`);
+    expect(localeLoadPath(['ext-plain::messages'])).toBe(`${path}ext-plain%3A%3Amessages`);
+    expect(localeLoadPath(['ext-missing::messages'])).toBe(`${path}ext-missing%3A%3Amessages`);
     // One request for several namespaces has no single revision to carry.
-    expect(localeLoadPath(['ext-notes::messages', 'strings'])).toBe(core);
+    expect(localeLoadPath(['ext-notes::messages', 'strings'])).toBe(`${path}ext-notes%3A%3Amessages+strings`);
 });

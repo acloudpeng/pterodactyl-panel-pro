@@ -1,5 +1,24 @@
 # 更新记录
 
+## v0.1.2
+
+安全更新，建议所有用户升级。
+
+- 更新 6 个有安全公告的网页前端依赖：axios、es-toolkit、follow-redirects、i18next、i18next-http-backend、seroval
+- 扩展的译文改用新的加载方式，适配升级后的 i18next-http-backend
+
+**升级**（会先自动备份，游戏服务器不停）：
+
+```bash
+bash /opt/pterodactyl-pro/install.sh update
+```
+
+**全新安装**：
+
+```bash
+curl -fsSL https://github.com/acloudpeng/pterodactyl-panel-pro/releases/download/v0.1.2/install.sh -o install.sh && bash install.sh
+```
+
 ## v0.1.1
 
 安全更新，建议所有用户升级。

@@ -1,5 +1,32 @@
 # 更新记录
 
+## v0.1.4
+
+改进安装脚本，面板功能没有变化。
+
+- 下载镜像中断时自动重试，不用再手动重新运行
+- 域名解析慢时不再跳过国内镜像站，换来源时会提示
+- `update` 会同时更新安装脚本自己
+- 发布新版本时先让国内镜像站缓存好，减少刚发布时下载超时
+
+**升级**（会先自动备份，游戏服务器不停）。v0.1.3 和更早的版本这次需要重新下载安装脚本：
+
+```bash
+curl -fsSL https://github.com/acloudpeng/pterodactyl-panel-pro/releases/latest/download/install.sh -o install.sh && bash install.sh update
+```
+
+以后更新只需要运行：
+
+```bash
+bash /opt/pterodactyl-pro/install.sh update
+```
+
+**全新安装**：
+
+```bash
+curl -fsSL https://github.com/acloudpeng/pterodactyl-panel-pro/releases/latest/download/install.sh -o install.sh && bash install.sh
+```
+
 ## v0.1.3
 
 更新构建工具，面板功能没有变化。已经在用 v0.1.2 的可以不急着升级。

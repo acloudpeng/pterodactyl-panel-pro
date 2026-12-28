@@ -1,5 +1,23 @@
 # 更新记录
 
+## v0.1.1
+
+安全更新，建议所有用户升级。
+
+- 更新 6 个有安全公告的后端依赖：guzzle、commonmark、jmespath.php、carbon、phpseclib、predis
+
+**升级**（会先自动备份，游戏服务器不停）：
+
+```bash
+bash /opt/pterodactyl-pro/install.sh update
+```
+
+**全新安装**：
+
+```bash
+curl -fsSL https://github.com/acloudpeng/pterodactyl-panel-pro/releases/download/v0.1.1/install.sh -o install.sh && bash install.sh
+```
+
 ## v0.1.0
 
 第一个测试版，基于 Pterodactyl 2.0 开发分支。建议先在测试服务器上试用，重要数据请做好备份。

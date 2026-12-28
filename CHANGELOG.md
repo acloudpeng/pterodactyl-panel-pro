@@ -15,6 +15,13 @@
 curl -fsSL https://github.com/acloudpeng/pterodactyl-panel-pro/releases/latest/download/install.sh -o install.sh && bash install.sh update
 ```
 
+如果连不上 GitHub，可以先更新面板，再从面板镜像里取出新脚本：
+
+```bash
+bash /opt/pterodactyl-pro/install.sh update
+docker run --rm --entrypoint cat ghcr.io/acloudpeng/pterodactyl-panel-pro:latest /app/addons/install.sh > install.sh && bash install.sh update
+```
+
 以后更新只需要运行：
 
 ```bash

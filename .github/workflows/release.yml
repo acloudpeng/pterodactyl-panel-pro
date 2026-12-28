@@ -26,8 +26,9 @@ jobs:
       - run: echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
         env: { TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
       - run: node panel/scripts/pro/build-eggs.mjs --check
+      - run: grep -qx "## ${{ github.ref_name }}" CHANGELOG.md
       - run: docker build -t panel panel
-      - run: docker build -f deploy/Dockerfile --build-arg PANEL=panel -t "$IMAGE:${{ github.ref_name }}-${{ matrix.arch }}" billing
+      - run: docker build -f deploy/Dockerfile --build-arg PANEL=panel --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" -t "$IMAGE:${{ github.ref_name }}-${{ matrix.arch }}" billing
       - run: docker push "$IMAGE:${{ github.ref_name }}-${{ matrix.arch }}"
 
   release:
@@ -48,5 +49,6 @@ jobs:
           sed "s#ghcr.io/OWNER/pterodactyl-panel-pro#$IMAGE#" deploy/install.sh > install.sh
           bash -n install.sh && ! grep -q 'ghcr.io/OWNER' install.sh
           (cd billing/whmcs && zip -qr "$GITHUB_WORKSPACE/whmcs-module.zip" modules)
-          gh release create "${{ github.ref_name }}" install.sh whmcs-module.zip --generate-notes
+          awk -v v="## ${{ github.ref_name }}" '/^## /{p = $0 == v; next} p' CHANGELOG.md > notes.md
+          gh release create "${{ github.ref_name }}" install.sh whmcs-module.zip --title "${{ github.ref_name }}" --notes-file notes.md
         env: { GH_TOKEN: "${{ github.token }}" }

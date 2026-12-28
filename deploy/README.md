@@ -58,6 +58,6 @@ bash install.sh node --panel-url 面板网址 --token 令牌 --node 节点编号
 
 ## 发布新版本
 
-推送 `v` 开头的标签后，`.github/workflows/release.yml` 会构建两种架构的镜像，推送到 GHCR，并发布填好镜像地址的 `install.sh`。第一次发布后，要在 GitHub 的包设置里把镜像改成公开，否则别人拉取不到。
+先在 `CHANGELOG.md` 写好这个版本的说明。推送 `v` 开头的标签后，`.github/workflows/release.yml` 会构建两种架构的镜像，推送到 GHCR，并发布填好镜像地址的 `install.sh`。第一次发布后，要在 GitHub 的包设置里把镜像改成公开，否则别人拉取不到。
 
 国内访问 GitHub 不稳定，建议把 `install.sh` 同时放到自己的网站或 Gitee。

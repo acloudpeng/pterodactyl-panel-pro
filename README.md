@@ -42,6 +42,7 @@ v0.1.0 发布后会提供打包好的安装脚本，不用再自己构建。
 - [部署、更新、备份、添加节点](deploy/README.md)
 - [WHMCS 对接](billing/README.md)
 - [汉化和模板维护](panel/resources/pro/README.md)
+- [更新记录](CHANGELOG.md)
 
 ## 参与开发
 

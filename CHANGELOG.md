@@ -1,0 +1,24 @@
+# 更新记录
+
+## v0.1.0
+
+第一个测试版，基于 Pterodactyl 2.0 开发分支。建议先在测试服务器上试用，重要数据请做好备份。
+
+- 用户端、管理后台、邮件和报错提示完整汉化，可以切换成英文
+- 自带 10 个 Minecraft 模板，优先从国内镜像下载：Paper、Purpur、Folia、原版、Fabric、Forge、NeoForge、Arclight、Velocity、BungeeCord
+- 一键部署脚本：安装、更新、备份、恢复、添加节点
+- 节点和面板共用域名和端口
+- WHMCS 模块，支持客户免密登录面板
+- 支持 x86_64 和 aarch64
+
+**安装**（用 root 运行）：
+
+```bash
+curl -fsSL https://github.com/acloudpeng/pterodactyl-panel-pro/releases/download/v0.1.0/install.sh -o install.sh && bash install.sh
+```
+
+**已知情况**
+
+- 在 Debian 12、Ubuntu 24.04 和 Rocky Linux 9 上测试过，其他系统欢迎反馈
+- WHMCS 模块还没有在正式的 WHMCS 上长期运行，上线前请先用测试产品走一遍
+- Rust、CS 等其他游戏用的是官方模板，仍然从国外下载

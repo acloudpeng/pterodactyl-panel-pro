@@ -8,6 +8,12 @@
 curl -fsSL https://github.com/acloudpeng/pterodactyl-panel-pro/releases/latest/download/install.sh -o install.sh && bash install.sh
 ```
 
+国内服务器连不上 GitHub 时，用 Gitee 下载：
+
+```bash
+curl -fsSL https://gitee.com/hbnjp/pterodactyl-panel-pro/raw/master/install.sh -o install.sh && bash install.sh
+```
+
 脚本会装好 Docker、面板、数据库和 Wings，并把这台机器登记成第一个节点，装完就能开服。国内服务器自动使用国内镜像。
 
 在 Debian 12、Ubuntu 24.04 和 Rocky Linux 9 上测试过。CentOS、AlmaLinux、龙蜥、OpenCloudOS、openEuler 等使用相同的安装方式，但还没有逐个测试。
@@ -58,4 +64,6 @@ bash install.sh node --panel-url 面板网址 --token 令牌 --node 节点编号
 
 ## 发布新版本
 
-先在 `CHANGELOG.md` 写好这个版本的说明。推送 `v` 开头的标签后，`.github/workflows/release.yml` 会构建两种架构的镜像，推送到 GHCR，并发布填好镜像地址的 `install.sh`。国内访问 GitHub 不稳定，建议把 `install.sh` 同时放到自己的网站或 Gitee。
+先在 `CHANGELOG.md` 写好这个版本的说明。推送 `v` 开头的标签后，`.github/workflows/release.yml` 会构建两种架构的镜像，推送到 GHCR，并发布填好镜像地址的 `install.sh`。
+
+发布成功后，`.github/workflows/gitee.yml` 会把 `install.sh` 同步到 Gitee，也可以在 Actions 页面手动运行。自己发布时，在仓库设置里添加变量 `GITEE_REPO`（用户名/仓库名）和密钥 `GITEE_TOKEN`（Gitee 私人令牌），不添加就跳过。

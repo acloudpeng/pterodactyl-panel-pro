@@ -30,6 +30,12 @@
 curl -fsSL https://github.com/acloudpeng/pterodactyl-panel-pro/releases/latest/download/install.sh -o install.sh && bash install.sh
 ```
 
+国内服务器连不上 GitHub 时，用 Gitee 下载：
+
+```bash
+curl -fsSL https://gitee.com/hbnjp/pterodactyl-panel-pro/raw/master/install.sh -o install.sh && bash install.sh
+```
+
 按提示填写域名或 IP，装完会显示网址和管理员密码。Docker 会自动装好，国内服务器自动使用国内镜像。
 
 已经装了宝塔或 1Panel，或者想用 https、添加更多节点，看[部署文档](deploy/README.md)。

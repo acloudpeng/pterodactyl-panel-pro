@@ -15,7 +15,13 @@
 curl -fsSL https://github.com/acloudpeng/pterodactyl-panel-pro/releases/latest/download/install.sh -o install.sh && bash install.sh update
 ```
 
-如果连不上 GitHub，可以先更新面板，再从面板镜像里取出新脚本：
+连不上 GitHub 时，用 Gitee 下载：
+
+```bash
+curl -fsSL https://gitee.com/hbnjp/pterodactyl-panel-pro/raw/master/install.sh -o install.sh && bash install.sh update
+```
+
+两边都连不上，可以先更新面板，再从面板镜像里取出新脚本：
 
 ```bash
 bash /opt/pterodactyl-pro/install.sh update
@@ -32,6 +38,12 @@ bash /opt/pterodactyl-pro/install.sh update
 
 ```bash
 curl -fsSL https://github.com/acloudpeng/pterodactyl-panel-pro/releases/latest/download/install.sh -o install.sh && bash install.sh
+```
+
+连不上 GitHub 时，用 Gitee 下载：
+
+```bash
+curl -fsSL https://gitee.com/hbnjp/pterodactyl-panel-pro/raw/master/install.sh -o install.sh && bash install.sh
 ```
 
 ## v0.1.3

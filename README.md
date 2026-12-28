@@ -1,6 +1,7 @@
 # 翼龙面板pro
 
 [![检查](https://github.com/acloudpeng/pterodactyl-panel-pro/actions/workflows/check.yml/badge.svg)](https://github.com/acloudpeng/pterodactyl-panel-pro/actions/workflows/check.yml)
+[![Release](https://img.shields.io/github/v/release/acloudpeng/pterodactyl-panel-pro?label=%E7%89%88%E6%9C%AC)](https://github.com/acloudpeng/pterodactyl-panel-pro/releases)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 翼龙面板（Pterodactyl 2.0）中文增强版，用来搭建和管理 Minecraft 等游戏服务器。
@@ -23,7 +24,17 @@
 
 ## 安装
 
-需要一台 Linux 服务器（Debian、Ubuntu、Rocky 等），2 GB 以上内存，并装好 Docker。用 root 运行：
+需要一台 Linux 服务器（Debian、Ubuntu、Rocky 等），2 GB 以上内存。用 root 运行：
+
+```bash
+curl -fsSL https://github.com/acloudpeng/pterodactyl-panel-pro/releases/latest/download/install.sh -o install.sh && bash install.sh
+```
+
+按提示填写域名或 IP，装完会显示网址和管理员密码。Docker 会自动装好，国内服务器自动使用国内镜像。
+
+已经装了宝塔或 1Panel，或者想用 https、添加更多节点，看[部署文档](deploy/README.md)。
+
+### 从源码构建
 
 ```bash
 git clone https://github.com/acloudpeng/pterodactyl-panel-pro.git
@@ -32,10 +43,6 @@ docker build -t panel panel
 docker build -f deploy/Dockerfile --build-arg PANEL=panel -t pterodactyl-panel-pro:local billing
 PANEL_IMAGE=pterodactyl-panel-pro:local bash deploy/install.sh
 ```
-
-按提示填写域名或 IP，装完会显示网址和管理员密码。
-
-v0.1.0 发布后会提供打包好的安装脚本，不用再自己构建。
 
 ## 文档
 

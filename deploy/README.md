@@ -5,7 +5,7 @@
 需要一台 Linux 服务器，内存至少 2 GB，x86_64 或 aarch64 架构。用 root 运行：
 
 ```bash
-curl -fsSL 脚本地址 -o install.sh && bash install.sh
+curl -fsSL https://github.com/acloudpeng/pterodactyl-panel-pro/releases/latest/download/install.sh -o install.sh && bash install.sh
 ```
 
 脚本会装好 Docker、面板、数据库和 Wings，并把这台机器登记成第一个节点，装完就能开服。国内服务器自动使用国内镜像。
@@ -58,6 +58,4 @@ bash install.sh node --panel-url 面板网址 --token 令牌 --node 节点编号
 
 ## 发布新版本
 
-先在 `CHANGELOG.md` 写好这个版本的说明。推送 `v` 开头的标签后，`.github/workflows/release.yml` 会构建两种架构的镜像，推送到 GHCR，并发布填好镜像地址的 `install.sh`。第一次发布后，要在 GitHub 的包设置里把镜像改成公开，否则别人拉取不到。
-
-国内访问 GitHub 不稳定，建议把 `install.sh` 同时放到自己的网站或 Gitee。
+先在 `CHANGELOG.md` 写好这个版本的说明。推送 `v` 开头的标签后，`.github/workflows/release.yml` 会构建两种架构的镜像，推送到 GHCR，并发布填好镜像地址的 `install.sh`。国内访问 GitHub 不稳定，建议把 `install.sh` 同时放到自己的网站或 Gitee。

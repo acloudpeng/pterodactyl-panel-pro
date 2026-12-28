@@ -1,5 +1,23 @@
 # 更新记录
 
+## v0.1.3
+
+更新构建工具，面板功能没有变化。已经在用 v0.1.2 的可以不急着升级。
+
+- 更新 10 个有安全公告的开发工具，包括 vite、vitest、eslint、cross-spawn 和 shell-quote。它们只在开发和构建时使用，不在发布的镜像里
+
+**升级**（会先自动备份，游戏服务器不停）：
+
+```bash
+bash /opt/pterodactyl-pro/install.sh update
+```
+
+**全新安装**：
+
+```bash
+curl -fsSL https://github.com/acloudpeng/pterodactyl-panel-pro/releases/download/v0.1.3/install.sh -o install.sh && bash install.sh
+```
+
 ## v0.1.2
 
 安全更新，建议所有用户升级。

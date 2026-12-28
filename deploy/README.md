@@ -44,7 +44,7 @@ bash install.sh node --panel-url 面板网址 --token 令牌 --node 节点编号
 
 | 命令 | 作用 |
 |---|---|
-| `install.sh update` | 先备份，再更新面板和 Wings。游戏服务器不会停 |
+| `install.sh update` | 先备份，再更新面板、Wings 和这个脚本。游戏服务器不会停 |
 | `install.sh backup` | 备份面板数据到 `/opt/pterodactyl-pro/backups` |
 | `install.sh restore 目录` | 从备份恢复，也可以恢复到新装的机器上 |
 | `install.sh password` | 重设用户密码 |

@@ -158,17 +158,29 @@ image_sources() { # 镜像：列出可以拉取它的地址
 
 pull() { # 镜像 [force]
   if [ "${2:-}" != force ] && docker image inspect "$1" >/dev/null 2>&1; then ok "${1##*/} 已在本机"; return; fi
-  local source host
+  local source host attempt output code
   while read -r source; do
     host=${source%%/*}
     [ "$host" = docker.io ] && host=registry-1.docker.io
-    reachable "https://$host/v2/" || continue
+    # 域名解析偶尔要好几秒，第一次没连上就多等一会儿再试。
+    if ! reachable "https://$host/v2/" && ! reachable "https://$host/v2/" 15; then note "连不上 $host，换一个来源"; continue; fi
     note "从 $host 拉取 ${1##*/}"
-    if quiet timeout 1200 docker pull "$source"; then
-      if [ "$source" != "$1" ]; then docker tag "$source" "$1"; quiet docker rmi "$source" || true; fi
-      ok "${1##*/} 已就绪"
-      return
-    fi
+    # 刚发布的镜像，镜像站第一次取时可能超时，过一会儿就好。已经下完的层不会重新下载。
+    for attempt in 1 2 3; do
+      code=0
+      output=$(timeout 1200 docker pull "$source" 2>&1 | tee -a "$LOG" || exit $?) || code=$?
+      if [ "$code" = 0 ]; then
+        if [ "$source" != "$1" ]; then docker tag "$source" "$1"; quiet docker rmi "$source" || true; fi
+        ok "${1##*/} 已就绪"
+        return
+      fi
+      # 二十分钟还没下完，或者镜像不存在、没有权限、磁盘满了，重试没有用。
+      [ "$code" = 124 ] && break
+      [[ $output =~ (manifest unknown|not found|denied|unauthorized|no space left) ]] && break
+      [ "$attempt" = 3 ] && break
+      note "下载中断，$((attempt * 10)) 秒后重试"
+      sleep $((attempt * 10))
+    done
     warn "从 $host 拉取失败，换一个来源"
   done < <(image_sources "$1")
   die "拉取 $1 失败，所有来源都试过了" "详细记录在 $LOG" "也可以在别的机器上 docker save，再到这台机器 docker load，然后重新运行"
@@ -596,19 +608,39 @@ command_restore() {
   [[ $(artisan p:node:list --format=json 2>/dev/null) = *"$host"* ]] || warn "备份来自另一个网址，请在面板后台把节点的域名改成 $host"
 }
 
+# 面板镜像里带着同一版本的安装脚本。先换成它，再由它完成后面的更新，这样脚本的改动也能生效。
+update_script() { # 面板镜像
+  local new=$DIR/.install.sh.new same=0
+  # v0.1.3 和更早的镜像里没有脚本，继续用现在的。
+  if ! docker run --rm --network none --entrypoint cat "$1" /app/addons/install.sh >"$new" 2>>"$LOG" || ! bash -n "$new" 2>>"$LOG" || [ ! -s "$new" ]; then
+    rm -f "$new"
+    return
+  fi
+  cmp -s "$new" "$0" && same=1
+  chmod 755 "$new"
+  mv -f "$new" "$DIR/install.sh"
+  [ "$same" = 0 ] || return 0
+  ok "安装脚本已更新"
+  PRO_UPDATING=1 PRO_REGION=$REGION exec bash "$DIR/install.sh" update
+}
+
 command_update() {
   need_installed
-  : >"$LOG"
+  # 旧脚本已经备份并下载了面板，由新脚本接着更新。
+  local continued=${PRO_UPDATING:-0} panel wings
+  [ "$continued" = 1 ] || : >"$LOG"
   detect_region
-  step "备份"
-  command_backup
-  step "下载新版本"
-  local panel wings
   panel=$(sed -n 's/^PANEL_IMAGE=//p' "$DIR/.env")
+  if [ "$continued" != 1 ]; then
+    step "备份"
+    command_backup
+    step "下载新版本"
+    pull "$panel" force
+    update_script "$panel"
+  fi
   wings=$(sed -n 's/^WINGS_IMAGE=//p' "$DIR/.env")
   # 脚本自带的 Wings 版本更新时跟着更新。
   if [ "$wings" != "$WINGS_IMAGE" ]; then sed -i "s#^WINGS_IMAGE=.*#WINGS_IMAGE=$WINGS_IMAGE#" "$DIR/.env"; wings=$WINGS_IMAGE; fi
-  pull "$panel" force
   pull "$wings" force
   step "更新"
   quiet compose stop panel

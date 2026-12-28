@@ -18,7 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: panel/package-lock.json }
       - run: node panel/scripts/pro/build-eggs.mjs --check
-      - run: bash -n deploy/install.sh && shellcheck -S warning -e SC1111 deploy/install.sh
+      - run: bash -n deploy/install.sh && shellcheck -S warning -e SC1111 deploy/install.sh dev/test-install.sh
+      - run: dev/test-install.sh
       - run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: panel
       - run: node scripts/pro/check-translations.mjs
@@ -34,4 +35,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t panel panel
-      - run: docker build -f deploy/Dockerfile --build-arg PANEL=panel -t pro billing
+      - run: docker build -f deploy/Dockerfile --build-context deploy=deploy --build-arg PANEL=panel -t pro billing
+      - run: docker run --rm --entrypoint cat pro /app/addons/install.sh | cmp - deploy/install.sh

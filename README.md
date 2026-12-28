@@ -40,7 +40,7 @@ curl -fsSL https://github.com/acloudpeng/pterodactyl-panel-pro/releases/latest/d
 git clone https://github.com/acloudpeng/pterodactyl-panel-pro.git
 cd pterodactyl-panel-pro
 docker build -t panel panel
-docker build -f deploy/Dockerfile --build-arg PANEL=panel -t pterodactyl-panel-pro:local billing
+docker build -f deploy/Dockerfile --build-context deploy=deploy --build-arg PANEL=panel -t pterodactyl-panel-pro:local billing
 PANEL_IMAGE=pterodactyl-panel-pro:local bash deploy/install.sh
 ```
 
